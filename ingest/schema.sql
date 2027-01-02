@@ -42,6 +42,7 @@ CREATE TABLE deliveries (
     non_striker_id TEXT NOT NULL REFERENCES players,
     bowler_id      TEXT NOT NULL REFERENCES players,
     runs_batter    INTEGER NOT NULL,
+    non_boundary   INTEGER NOT NULL,         -- 1 when 4 or 6 was run, not hit over the rope
     extras         INTEGER NOT NULL,         -- total of the five columns below
     wides          INTEGER NOT NULL,
     noballs        INTEGER NOT NULL,
@@ -76,6 +77,8 @@ CREATE VIEW ball_facts AS
 SELECT d.*,
        m.season, m.date, m.venue, i.batting_team, i.bowling_team,
        d.runs_batter + d.extras                 AS runs_total,
+       d.runs_batter = 4 AND NOT d.non_boundary AS four,
+       d.runs_batter = 6 AND NOT d.non_boundary AS six,
        d.wides = 0                              AS faced,          -- a no-ball is faced, a wide is not
        d.wides = 0 AND d.noballs = 0            AS legal,
        d.runs_batter + d.wides + d.noballs      AS runs_conceded,  -- byes/leg-byes not charged to bowler

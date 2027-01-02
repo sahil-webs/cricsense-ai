@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CricSense AI</title>
+<style>
+:root { --ink:#17211c; --soft:#5a6a61; --line:#d9e1dc; --bg:#f6f8f6; --card:#fff; --green:#0d4430; --tint:#e7f0eb; --bad:#a3271f }
+@media (prefers-color-scheme: dark) { :root { --ink:#e9efeb; --soft:#9fb0a6; --line:#2c3a33; --bg:#101613; --card:#18201c; --green:#5cc395; --tint:#1e2d26; --bad:#f0968f } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,sans-serif }
+main { max-width:760px; margin:0 auto; padding:28px 18px 60px }
+h1 { margin:0; font-size:26px; color:var(--green) } h2 { font-size:18px; margin:0 0 4px }
+p { margin:0 0 14px } .soft { color:var(--soft); font-size:14px }
+nav { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:18px 0 22px }
+nav button { background:none; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--soft); padding:10px 12px }
+nav button[aria-selected=true] { color:var(--green); border-color:var(--green); font-weight:600 }
+button { font:inherit; cursor:pointer; border-radius:8px; border:1px solid var(--green); background:var(--green); color:var(--card); padding:9px 16px; min-height:42px }
+button:disabled { opacity:.5; cursor:default } button.plain { background:none; color:var(--green) }
+button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid var(--green); outline-offset:2px }
+input, select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:9px 11px; min-height:42px; width:100%; min-width:0 }
+label { font-size:14px; color:var(--soft); display:block }
+.row { display:flex; gap:10px; align-items:end; flex-wrap:wrap } .row > * { flex:1 1 110px } .row > button { flex:0 0 auto }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px }
+.q { background:var(--tint); border-radius:12px; padding:10px 14px; margin:0 0 10px auto; width:fit-content; max-width:85% }
+.a { white-space:pre-wrap; overflow-wrap:anywhere } details { margin-top:10px; font-size:14px; color:var(--soft) }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--tint); padding:10px; border-radius:8px; font-size:13px; margin:8px 0 }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px } .chips button { background:var(--tint); color:var(--ink); border-color:var(--line); font-size:14px; text-align:left }
+.big { font-size:46px; font-weight:700; color:var(--green); line-height:1.1 } .error { color:var(--bad) }
+.bar { display:grid; grid-template-columns:110px 1fr 54px; gap:10px; align-items:center; font-size:14px; margin:7px 0 }
+.bar i { display:block; height:12px; border-radius:0 4px 4px 0; background:var(--green) } .bar b { text-align:right; font-weight:500 }
+table { border-collapse:collapse; width:100%; font-size:14px } th,td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line) } th:first-child,td:first-child { text-align:left }
+.scroll { overflow-x:auto } [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<main>
+<h1>CricSense AI</h1>
+<p class="soft">Cricket answers from real IPL data. Every number comes from the database or a trained model.</p>
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-tab="ask">Ask</button>
+  <button role="tab" aria-selected="false" data-tab="calc">Match calculator</button>
+  <button role="tab" aria-selected="false" data-tab="club">My club</button>
+</nav>
+
+<section id="ask">
+  <div class="chips" id="chips"></div>
+  <div id="chat" aria-live="polite"></div>
+  <form id="askForm" class="row">
+    <input id="question" maxlength="500" placeholder="Ask about a player, a match situation or a rule" aria-label="Your question" required style="flex:1 1 260px">
+    <button>Ask</button>
+  </form>
+</section>
+
+<section id="calc" hidden>
+  <form class="card" id="winForm">
+    <h2>Chase: who wins?</h2><p class="soft">For IPL 20-over chases.</p>
+    <div class="row">
+      <label>Runs needed<input type="number" name="runs_needed" min="1" max="400" value="48" required></label>
+      <label>Balls left<input type="number" name="balls_left" min="1" max="120" value="30" required></label>
+      <label>Wickets left<input type="number" name="wickets_left" min="1" max="10" value="7" required></label>
+      <button>Calculate</button>
+    </div><div class="out" style="margin-top:14px" aria-live="polite"></div>
+  </form>
+  <form class="card" id="ballForm">
+    <h2>What happens next ball?</h2><p class="soft">Uses the match situation, not the players.</p>
+    <div class="row">
+      <label>Over (1-20)<input type="number" name="over" min="1" max="20" value="18" required></label>
+      <label>Innings<select name="innings"><option>1</option><option selected>2</option></select></label>
+      <label>Wickets lost<input type="number" name="wickets_lost" min="0" max="9" value="4" required></label>
+      <label>Balls batter faced<input type="number" name="batter_balls_faced" min="0" max="120" value="15" required></label>
+      <button>Calculate</button>
+    </div><div class="out" style="margin-top:14px" aria-live="polite"></div>
+  </form>
+</section>
+
+<section id="club" hidden>
+  <div class="card" id="clubSign">
+    <h2>Your team, your data</h2>
+    <p class="soft">Upload your own scorecards. Only people with your team key can see them. Please do not add phone numbers or other personal details.</p>
+    <form class="row" id="openForm"><label style="flex:3 1 200px">Team key<input name="key" type="password" autocomplete="off" required></label><button>Open team</button></form>
+    <form class="row" id="newForm" style="margin-top:12px"><label style="flex:3 1 200px">New team name<input name="name" minlength="2" maxlength="60" required></label><button class="plain">Create team</button></form>
+    <div class="out" style="margin-top:12px" aria-live="polite"></div>
+  </div>
+  <div id="clubHome" hidden>
+    <form class="card" id="upForm">
+      <h2>Upload a scorecard</h2>
+      <p class="soft">Batting columns: date, opponent, player, runs, balls, out (yes or no).<br>Bowling columns: date, opponent, player, overs, runs, wickets.</p>
+      <div class="row">
+        <label>Type<select name="kind"><option>batting</option><option>bowling</option></select></label>
+        <label style="flex:2 1 200px">CSV file<input type="file" name="file" accept=".csv,text/csv" required></label>
+        <button>Upload</button>
+      </div><div class="out" style="margin-top:12px" aria-live="polite"></div>
+    </form>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2>Team report</h2><button class="plain" id="copy">Copy report</button></div>
+      <pre id="shareText"></pre><div class="scroll" id="tables"></div></div>
+  </div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+// Text is always added with textContent, so names in uploaded files cannot run as code.
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+async function call(url, options = {}) {
+  let r;
+  try { r = await fetch(url, options); } catch { throw new Error("Cannot reach the server. Check your connection."); }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Please check the values you typed.");
+  return body;
+}
+const post = (url, data) => call(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+function onSubmit(form, fn) {
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = form.querySelector("button"), out = form.querySelector(".out") || form.parentElement.querySelector(".out");
+    btn.disabled = true;
+    try { await fn(new FormData(form), out); } catch (err) { out.replaceChildren(el("p", err.message, "error")); }
+    btn.disabled = false;
+  });
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => { x.setAttribute("aria-selected", x === b); $("#" + x.dataset.tab).hidden = x !== b; });
+});
+
+// Ask
+const history = [];
+["How has Kohli done against Bumrah?", "We need 48 off 30 with 7 wickets left. What are our chances?",
+ "Starc, Varun Chakravarthy or Narine for the 19th over to Hardik Pandya?", "Can you be out lbw if the ball pitches outside leg stump?"]
+  .forEach(q => { const b = el("button", q); b.type = "button"; b.onclick = () => { $("#question").value = q; $("#askForm").requestSubmit(); }; $("#chips").append(b); });
+$("#askForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = $("#question"), btn = $("#askForm button"), question = input.value.trim();
+  if (!question || btn.disabled) return;
+  input.value = ""; btn.disabled = true;
+  const box = el("div", null, "card"), answer = el("div", "Looking at the data...", "a soft");
+  box.append(answer); $("#chat").append(el("div", question, "q"), box); box.scrollIntoView({ block: "nearest" });
+  try {
+    const r = await post("/ask", { question, history: history.slice(-6) });
+    answer.className = "a"; answer.textContent = r.answer;
+    if (r.tools.length) {
+      const d = el("details"); d.append(el("summary", "How I got this"));
+      r.tools.forEach(t => { let a = t.arguments; try { const p = JSON.parse(a); a = p.sql || JSON.stringify(p); } catch {} d.append(el("pre", t.tool + "\n" + a + (t.error ? "\nFailed: " + t.error : ""))); });
+      box.append(d);
+    }
+    if (r.outcome === "answered") history.push({ role: "user", content: question }, { role: "assistant", content: r.answer.slice(0, 4000) });
+  } catch (err) { answer.className = "a error"; answer.textContent = err.message; }
+  btn.disabled = false; input.focus();
+});
+
+// Calculators
+const numbers = f => Object.fromEntries([...f].map(([k, v]) => [k, Number(v)]));
+onSubmit($("#winForm"), async (f, out) => {
+  const r = await post("/win-probability", numbers(f));
+  out.replaceChildren(el("div", r.chasing_team_win_percent + "%", "big"), el("p", `Chasing team's chance. They need ${r.required_runs_per_over} an over.`), el("p", r.limits, "soft"));
+});
+onSubmit($("#ballForm"), async (f, out) => {
+  const r = await post("/next-ball", numbers(f)), top = Math.max(...Object.values(r.percent_chance));
+  out.replaceChildren(...Object.entries(r.percent_chance).map(([name, p]) => {
+    const row = el("div", null, "bar"), track = el("span"), fill = el("i"); fill.style.width = 100 * p / top + "%";
+    track.append(fill); row.append(el("span", name), track, el("b", p + "%")); return row; }));
+});
+
+// Club. The key stays in this tab only, and is gone when the tab closes.
+let key = "";
+function table(title, rows, cols) {
+  const t = el("table"), head = el("tr"); cols.forEach(c => head.append(el("th", c.replaceAll("_", " ")))); t.append(head);
+  rows.forEach(r => { const tr = el("tr"); cols.forEach(c => tr.append(el("td", r[c] ?? "-"))); t.append(tr); });
+  return rows.length ? [el("h2", title), t, el("br")] : [];
+}
+async function showReport() {
+  const r = await call("/club/report", { headers: { "X-Team-Key": key } });
+  $("#clubHome").hidden = false; $("#shareText").textContent = r.share_text;
+  $("#tables").replaceChildren(...table("Batting", r.batting, ["player", "innings", "runs", "best", "average", "strike_rate"]),
+                               ...table("Bowling", r.bowling, ["player", "matches", "overs", "wickets", "runs", "economy"]));
+}
+onSubmit($("#openForm"), async (f, out) => { key = f.get("key").trim(); $("#clubHome").hidden = true; await showReport(); out.replaceChildren(el("p", "Team opened.")); });
+onSubmit($("#newForm"), async (f, out) => {
+  const r = await post("/club/teams", { name: f.get("name") }); key = r.key;
+  out.replaceChildren(el("p", "Your team key. Save it now, it is shown only once:"), el("pre", r.key)); await showReport();
+});
+onSubmit($("#upForm"), async (f, out) => {
+  const r = await call("/club/" + f.get("kind"), { method: "POST", headers: { "X-Team-Key": key }, body: await f.get("file").arrayBuffer() });
+  out.replaceChildren(el("p", `Saved ${r.rows_saved} rows.`)); await showReport();
+});
+$("#copy").onclick = async () => { await navigator.clipboard.writeText($("#shareText").textContent); $("#copy").textContent = "Copied"; setTimeout(() => $("#copy").textContent = "Copy report", 1500); };
+</script>
+</body>
+</html>

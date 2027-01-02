@@ -19,6 +19,15 @@ VENUE_ALIASES = {
 
 CITY_ALIASES = {"Bangalore": "Bengaluru"}
 
+# Names people type that share no surname or initial with Cricsheet's spelling.
+PLAYER_ALIASES = {
+    "varun chakravarthy": "CV Varun",
+    "varun chakaravarthy": "CV Varun",
+    "chakravarthy": "CV Varun",
+    "rinku singh": "RK Singh",
+    "rinku": "RK Singh",
+}
+
 
 def clean_team(name: str) -> str:
     return TEAM_ALIASES.get(name, name)

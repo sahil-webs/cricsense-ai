@@ -58,6 +58,7 @@ def parse_match(match_id: str, data: dict, competition_type: str = "IPL") -> dic
                     "non_striker_id": people[d["non_striker"]],
                     "bowler_id": people[d["bowler"]],
                     "runs_batter": d["runs"]["batter"],
+                    "non_boundary": int(d["runs"].get("non_boundary", False)),
                     "extras": d["runs"]["extras"],
                     **{t: extras.get(t, 0) for t in EXTRA_TYPES},
                 })

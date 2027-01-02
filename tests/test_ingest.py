@@ -76,6 +76,14 @@ def test_same_match_cannot_be_loaded_twice(con):
         insert_match(con, parse_match("1", match([MAIN], {"winner": "Mumbai Indians"})))
 
 
+def test_six_that_was_run_is_not_counted_as_a_hit(con):
+    run_six = ball("A One", "X Bowl", 6)
+    run_six["runs"]["non_boundary"] = True
+    innings = {"team": "Mumbai Indians", "overs": [{"over": 0, "deliveries": [run_six, ball("A One", "X Bowl", 6)]}]}
+    insert_match(con, parse_match("9", match([innings], {"winner": "Mumbai Indians"})))
+    assert con.execute("SELECT SUM(six), SUM(runs_batter) FROM ball_facts WHERE match_id = '9'").fetchone() == (1, 12)
+
+
 def test_names():
     assert clean_team("Kings XI Punjab") == "Punjab Kings"
     assert clean_team("Deccan Chargers") == "Deccan Chargers"

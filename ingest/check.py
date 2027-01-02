@@ -42,6 +42,8 @@ RULES = {
 PUBLISHED_AS_OF = "2026-05-31"
 PUBLISHED_RUNS = {"V Kohli": 9336, "RG Sharma": 7329, "S Dhawan": 6769,
                   "DA Warner": 6565, "KL Rahul": 5815}
+PUBLISHED_SIXES = {"CH Gayle": 357, "RG Sharma": 323, "V Kohli": 316, "MS Dhoni": 264,
+                   "AB de Villiers": 251}
 PUBLISHED_WICKETS = {"YS Chahal": 233, "B Kumar": 226, "SP Narine": 207,
                      "PP Chawla": 192, "R Ashwin": 187, "JJ Bumrah": 187}
 
@@ -66,6 +68,10 @@ def main() -> int:
         for name, expected in PUBLISHED_RUNS.items():
             got = batting(con, name)[0][0]
             report(f"{name} runs", got == expected, f"{got} (published {expected})")
+        for name, expected in PUBLISHED_SIXES.items():
+            got = con.execute("SELECT SUM(six) FROM ball_facts JOIN players ON player_id = batter_id "
+                              "WHERE name = ?", (name,)).fetchone()[0]
+            report(f"{name} sixes", got == expected, f"{got} (published {expected})")
         for name, expected in PUBLISHED_WICKETS.items():
             got = bowling(con, name)[0][2]
             report(f"{name} wickets", got == expected, f"{got} (published {expected})")

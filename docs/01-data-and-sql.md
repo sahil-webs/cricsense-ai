@@ -75,7 +75,7 @@ These are judgement calls. Be ready to defend them.
 1. **Unit tests** use a tiny handmade match where you can work out the answer on paper.
 2. **Rules** must hold for all the data. The best one: the source stores the second-innings target
    separately from the balls, so first-innings runs + 1 must equal it.
-3. **Outside figures:** 11 published career totals match exactly.
+3. **Outside figures:** 16 published career figures match exactly.
 
 ## 3. Bug and surprise log
 
@@ -84,6 +84,8 @@ These are judgement calls. Be ready to defend them.
 | Match 419155 has 121 legal balls | The source marks a miscounted seven-ball over. The data is right; the rule was too strict | Named exception in `check.py` |
 | Delhi, Mohali and Pune grounds appeared twice | Renamed grounds | Added aliases in `names.py` |
 | Two players are called Harmeet Singh | Names are not unique | Already handled by using ids |
+| Rohit Sharma had 324 sixes, published 323 | A six can be run with overthrows. The source marks it `non_boundary` | Added that column, and `four` and `six` to `ball_facts` |
+| "Shaheen Afridi" quietly became Shahid Afridi | Matching on surname and first letter only | Full first names must now be similar |
 
 Add your own rows as you go. Interviewers like these stories.
 
