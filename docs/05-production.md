@@ -38,14 +38,14 @@ az containerapp up --name cricsense --resource-group cricsense-rg --location cen
 az containerapp update --name cricsense --resource-group cricsense-rg --cpu 1 --memory 2Gi --min-replicas 0 --max-replicas 1
 ```
 
-Store the LLM key as a secret, then point the variable your provider uses at it:
+Store the LLM key as a secret, then point the variable at it (shown for Gemini):
 
 ```bash
 az containerapp secret set --name cricsense --resource-group cricsense-rg --secrets llm-key=YOUR_KEY
 ```
 
 ```bash
-az containerapp update --name cricsense --resource-group cricsense-rg --set-env-vars LLM_MODEL=provider/model-name PROVIDER_API_KEY=secretref:llm-key
+az containerapp update --name cricsense --resource-group cricsense-rg --set-env-vars LLM_MODEL=gemini/gemini-flash-latest GEMINI_API_KEY=secretref:llm-key
 ```
 
 - `--max-replicas 1` matters: limits and club data live inside one container.

@@ -18,7 +18,9 @@ def chat(messages: list[dict], tools: list[dict] | None = None):
     litellm.drop_params = True  # skip settings a provider does not support
     fallback = os.environ.get("LLM_FALLBACK")
     reply = litellm.completion(
-        model=model, messages=messages, tools=tools, temperature=0, max_tokens=1500,
+        model=model, messages=messages, tools=tools, temperature=0,
+        max_tokens=4000,  # some models spend part of this on thinking before they answer
+       
         timeout=45, num_retries=2, fallbacks=[fallback] if fallback else None)
     try:
         cost = litellm.completion_cost(reply)

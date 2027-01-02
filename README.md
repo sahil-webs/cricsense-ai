@@ -47,15 +47,26 @@ python -m rag.search           # rules index
 uvicorn api.main:app           # open http://localhost:8000
 ```
 
-The calculator and club mode work without any key. For the assistant, set two variables first. LiteLLM
-supports many providers; its docs list the model name and key variable for each.
+The calculator and club mode work without any key. For the assistant, set two variables in the same terminal
+before the last command. This example uses Google Gemini, with a key from
+[Google AI Studio](https://aistudio.google.com/apikey).
 
-```bash
-export LLM_MODEL=provider/model-name
-export PROVIDER_API_KEY=...          # the variable name your provider uses
+Windows PowerShell:
+
+```powershell
+$env:LLM_MODEL = "gemini/gemini-flash-latest"
+$env:GEMINI_API_KEY = "your-key"
 ```
 
-On Windows PowerShell: `$env:LLM_MODEL = "provider/model-name"`. Never commit a key.
+Mac or Linux:
+
+```bash
+export LLM_MODEL=gemini/gemini-flash-latest
+export GEMINI_API_KEY=your-key
+```
+
+For another provider, change both: [LiteLLM's docs](https://docs.litellm.ai/docs/providers) list the names.
+Never commit a key.
 
 Other commands:
 
